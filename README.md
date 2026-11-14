@@ -50,5 +50,5 @@ The [Releases](https://github.com/unpins/srt/releases) page has standalone binar
 
 - **One binary, `srt`,** holds the programs; `unpin install` creates a command for each.
 - **Encryption uses mbedtls** instead of OpenSSL; AES-encrypted streams (`passphrase=`) work unchanged.
-- **Windows:** a single `.exe`, no companion DLLs, with `srt-live-transmit` and `srt-file-transmit` — upstream doesn't build `srt-tunnel` for Windows.
+- **Windows:** built with mingw-w64, with `srt-live-transmit` and `srt-file-transmit` — upstream doesn't build `srt-tunnel` for Windows.
 - **No man pages** — SRT ships none; run a program with `-help`.
