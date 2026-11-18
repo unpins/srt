@@ -18,7 +18,7 @@
   # binary. The apps are C++ → requires.cxx makes the fold link libc++/libstdc++
   # statically (Linux pkgsStatic already does; on darwin it folds static libc++
   # instead of the forbidden /usr/lib/libc++.1.dylib). Windows ships two applets:
-  # upstream's CMake skips srt-tunnel on mingw (no C++11 <thread> there).
+  # upstream's CMake skips srt-tunnel on MinGW (see the program list).
   outputs = { self, unpins-lib }:
     let
       ulib = unpins-lib.lib;
@@ -106,8 +106,13 @@
           # srt installs no man pages at all.
           { name = "srt-live-transmit"; noMan = true; }
           { name = "srt-file-transmit"; noMan = true; }
-          # Upstream's CMake builds no srt-tunnel on mingw, so it must not be
-          # announced on the .exe either — an applet the dispatcher can't reach.
+          # Upstream's CMake builds no srt-tunnel on MinGW. Enabled through a
+          # patch it builds, but on Windows 10 it lost data: once its Winsock
+          # receive timeout was fixed (a DWORD of ms, not a timeval) a held-open
+          # TCP stream crossed intact, yet a sender that half-closed lost the
+          # tail (90112 of 400000 bytes 3 s after sending): on TCP EOF the tunnel
+          # closes the SRT socket with data still queued. Not announced on the
+          # .exe.
           { name = "srt-tunnel"; noMan = true; supportedTarget = p: !(p.isMinGW or false); }
         ];
         requires.cxx = true;
