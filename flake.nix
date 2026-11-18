@@ -23,18 +23,6 @@
     let
       ulib = unpins-lib.lib;
 
-      # C++, lto + link capture so the self-fold can relink the three apps.
-      engStdenv = pkgs:
-        let sp = pkgs.pkgsStatic; in
-        ulib.unpinAdapterStdenv {
-          inherit pkgs;
-          target = sp.stdenv.hostPlatform.config;
-          native = pkgs.stdenv.buildPlatform.system == pkgs.stdenv.hostPlatform.system;
-          cxx = true;
-          lto = true;
-          captureLinks = true;
-        };
-
       # nativeFixes.srt with the apps re-enabled (ENABLE_APPS=OFF → ON).
       withApps = drv: drv.overrideAttrs (o: {
         cmakeFlags =
@@ -69,7 +57,7 @@
             wait "$rx" || true
             cmp -s payload.bin recv/payload.bin || { cat rx.log; fail "file''${enc:+ (encrypted)} arrived different"; }
           done
-        '' + pkgs.lib.optionalString (!pkgs.stdenv.hostPlatform.isWindows) ''
+
           tcp=$((20000 + RANDOM % 10000)); srt=$((30000 + RANDOM % 5000)); lp=$((35000 + RANDOM % 5000))
           python3 - "$tcp" > sink.txt <<'PY' &
         import socket, sys
@@ -99,7 +87,6 @@
           wait "$sink" || true
           kill "$ts" "$tc" 2>/dev/null || true
           cmp -s payload.bin tunneled.bin || fail "srt-tunnel changed the TCP stream"
-        '' + ''
           echo "installCheck: file transfer (clear and AES) and TCP tunnel arrived intact"
           runHook postInstallCheck
         '';
@@ -126,16 +113,7 @@
         requires.cxx = true;
       };
 
-      build = pkgs:
-        let
-          eng = engStdenv pkgs;
-          # mbedtls' darwin fixes (the GCC-only -fzero-init-padding-bits flag and
-          # the out-of-source `scripts/config.pl` path) live in nix-lib's
-          # native-overlay, which autoWires into this very pkgsStatic — a copy
-          # here nests on top of it.
-          sp = pkgs.pkgsStatic;
-        in
-        withRoundTrip pkgs (withApps ((ulib.nativeFixes.srt sp).override { stdenv = eng; }));
+      build = pkgs: withRoundTrip pkgs (withApps (ulib.nativeFixes.srt pkgs.pkgsStatic));
 
       # mingw cross. No per-package stdenv swap: multicall.windows = true puts
       # the whole set on the engine adapter already.
