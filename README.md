@@ -50,6 +50,6 @@ The [Releases](https://github.com/unpins/srt/releases) page has standalone binar
 
 - **One binary, `srt`,** holds the programs; `unpin install` creates a command for each.
 - **Encryption uses mbedtls** instead of OpenSSL; AES-encrypted streams (`passphrase=`) work unchanged.
-- **Windows:** built with mingw-w64, with `srt-live-transmit` and `srt-file-transmit`. Upstream doesn't build `srt-tunnel` with MinGW, and built anyway it lost the end of a stream whose sender closed its side.
+- **Windows:** `srt-live-transmit` and `srt-file-transmit` only. Upstream doesn't build `srt-tunnel` for Windows, and built anyway it lost the end of a stream whose sender closed its side.
 - **Not included:** `srt-ffplay` (a shell script that pipes `srt-live-transmit` into an external `ffplay`; run `srt-live-transmit <url> file://con | ffplay -` instead); socket bonding (`ENABLE_BONDING`, off upstream and in nixpkgs).
 - **No man pages** — SRT ships none; run a program with `-help`.
